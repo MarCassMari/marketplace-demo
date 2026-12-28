@@ -1,12 +1,12 @@
 # Marketplace Demo — Cliente do Gateway Financeiro
 
-Aplicação demonstrativa planejada em Vue 3, Quasar e Vite para simular a integração de um marketplace com uma API de gateway financeiro.
+Aplicação demonstrativa em Vue 3, Quasar e Vite para simular a integração de um marketplace com uma API de gateway financeiro.
 
 ## Objetivo
 
-Permitir a visualização de uma prévia da divisão de uma cobrança entre vendedor e marketplace. A aplicação enviará o valor da cobrança e o percentual do vendedor para o gateway e apresentará a resposta. As regras e os cálculos financeiros permanecerão no backend; o frontend será responsável pela interação e apresentação dos resultados.
+Permitir a visualização de uma prévia da divisão de uma cobrança entre vendedor e marketplace. A aplicação envia o valor da cobrança e o percentual do vendedor para o gateway e apresenta a resposta. As regras e os cálculos financeiros permanecem no backend; o frontend é responsável pela interação e apresentação dos resultados.
 
-## Funcionalidades planejadas
+## Funcionalidades
 
 - Informar o valor em centavos e o percentual do vendedor em basis points.
 - Consultar a prévia de split na API.
@@ -15,6 +15,30 @@ Permitir a visualização de uma prévia da divisão de uma cobrança entre vend
 
 ## Escopo
 
-Projeto público de estudo e demonstração. Nesta etapa, não realiza pagamentos reais, não armazena dados de cartão e não se conecta diretamente a um provedor de pagamentos. O sistema poderá evoluir conforme novas funcionalidades forem adicionadas ao gateway.
+Projeto público de estudo e demonstração. Não realiza pagamentos reais, cadastro de vendedor ou movimentação de dinheiro; não armazena dados de cartão e não se conecta diretamente a um provedor de pagamentos. A demonstração não substitui os testes automatizados do gateway nem comprova que ele esteja pronto para processar pagamentos.
 
-Este repositório contém inicialmente apenas o planejamento; a aplicação ainda não foi implementada.
+## Desenvolvimento local
+
+Requisitos: Node.js 20.19+ ou 22.12+ e o gateway Laravel em execução separadamente. A aplicação presume que a rota do gateway seja pública e simulada. Não use credenciais nem dados reais de cartão.
+
+1. Instale as dependências com `npm install`.
+2. Inicie o Laravel em `http://127.0.0.1:8000`. Se estiver em outro endereço, copie `.env.example` para `.env` e ajuste `API_PROXY_TARGET`.
+3. Execute `npm run dev` e acesse a URL informada pelo Vite.
+4. Execute `npm test` para os testes do cliente e `npm run build` para verificar a compilação.
+
+O proxy de desenvolvimento encaminha `/api` ao Laravel, preservando o caminho. A configuração vale somente para `npm run dev`; em produção ou com `npm run preview`, configure o servidor para encaminhar `/api` ao gateway. Variáveis incluídas no frontend são públicas: nunca coloque segredos nelas.
+
+## Contrato de integração
+
+O cliente envia `POST /api/v1/charges/preview` com JSON, por exemplo:
+
+```json
+{
+	"amount_cents": 12345,
+	"seller_percentage_bps": 1350
+}
+```
+
+**Formato de resposta provisório:** como a estrutura da resposta do gateway ainda não foi informada, o cliente espera um objeto JSON com `amount_cents`, `seller_amount_cents` e `marketplace_amount_cents`, todos inteiros não negativos. Confirme e ajuste esses nomes em `src/split.js` e na tela se o gateway retornar outro formato. O frontend apresenta os números retornados em centavos, sem calcular a divisão.
+
+Os testes automatizados usam respostas simuladas e cobrem, entre outros casos, a prévia de 12.345 centavos com 1.350 basis points (1.666 para o vendedor e 10.679 para o marketplace), os limites de 0 e 10.000 basis points, validação e falha de conexão. Esses testes não verificam a integração real: com o Laravel ligado, confira os mesmos cenários na tela e verifique a mensagem de indisponibilidade com o Laravel desligado. O frontend bloqueia valores inválidos para orientar o usuário; a validação definitiva continua no gateway.
