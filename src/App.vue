@@ -65,12 +65,12 @@ onBeforeUnmount(() => controller?.abort())
 
           <q-form ref="form" class="split-form" @submit.prevent="submit" novalidate>
             <label for="amount">Valor da cobrança <span>em centavos</span></label>
-            <q-input id="amount" v-model="amount" outlined inputmode="numeric" placeholder="Ex.: 10000" :disable="loading" :rules="[amountRule]" lazy-rules hide-bottom-space />
-            <p class="field-hint">Por exemplo, 10.000 centavos equivalem a R$ 100,00.</p>
+            <q-input id="amount" v-model="amount" outlined inputmode="numeric" placeholder="Ex.: 12345" :disable="loading" :rules="[amountRule]" lazy-rules hide-bottom-space />
+            <p class="field-hint">Exemplo: 12.345 centavos, que retornam R$ 123,45 na cobrança.</p>
 
             <label for="seller-bps">Parte do vendedor <span>em basis points</span></label>
-            <q-input id="seller-bps" v-model="sellerBps" outlined inputmode="numeric" placeholder="Ex.: 8000" :disable="loading" :rules="[bpsRule]" lazy-rules hide-bottom-space />
-            <p class="field-hint">10.000 basis points equivalem a 100%.</p>
+            <q-input id="seller-bps" v-model="sellerBps" outlined inputmode="numeric" placeholder="Ex.: 1350" :disable="loading" :rules="[bpsRule]" lazy-rules hide-bottom-space />
+            <p class="field-hint">Exemplo: 1.350 basis points equivalem a 13,50%; o resultado esperado é 1.666 centavos para o vendedor e 10.679 para o marketplace.</p>
 
             <q-btn class="submit-button" type="submit" unelevated no-caps :loading="loading" aria-label="Simular divisão">
               Simular divisão <span class="button-arrow" aria-hidden="true">↗</span>
