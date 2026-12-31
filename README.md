@@ -28,6 +28,16 @@ Requisitos: Node.js 20.19+ ou 22.12+ e o gateway Laravel em execução separadam
 
 O proxy de desenvolvimento encaminha `/api` ao Laravel, preservando o caminho. A configuração vale somente para `npm run dev`; em produção ou com `npm run preview`, configure o servidor para encaminhar `/api` ao gateway. Variáveis incluídas no frontend são públicas: nunca coloque segredos nelas.
 
+## Cenário para experimentar
+
+Informe `12345` centavos e `1350` basis points na tela. O gateway deve retornar `1666` centavos para o vendedor e `10679` centavos para o marketplace.
+
+A comunicação real pelo proxy do frontend foi confirmada: a API pública da prévia retorna a divisão esperada e rejeita valores inválidos. Com o frontend e o gateway em execução, a tela pode ser testada no mesmo ambiente local.
+
+## Limite atual
+
+O frontend ainda não cadastra vendedores nem usa uma prévia vinculada a um vendedor. Essas operações são protegidas e dependem de autorização, além das migrations correspondentes no banco local. Não coloque token administrativo, credenciais ou dados reais no frontend ou em arquivos versionados.
+
 ## Contrato de integração
 
 O cliente envia `POST /api/v1/charges/preview` com JSON, por exemplo:
