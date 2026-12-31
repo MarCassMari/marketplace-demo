@@ -17,7 +17,7 @@ test('valida valores inteiros e limites sem converter números inválidos', () =
 
 test('envia o contrato informado e usa a resposta da API sem recalcular', async (t) => {
   const expected = { amount_cents: 12345, seller_amount_cents: 1666, marketplace_amount_cents: 10679 }
-  const fetchMock = t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => expected }))
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => ({ data: expected }) }))
   const result = await fetchSplitPreview({ amountCents: 12345, sellerBps: 1350 })
   assert.deepEqual(result, expected)
   const [url, options] = fetchMock.mock.calls[0].arguments
@@ -29,7 +29,7 @@ test('envia o contrato informado e usa a resposta da API sem recalcular', async 
 for (const [bps, seller, marketplace] of [[0, 0, 12345], [10000, 12345, 0]]) {
   test(`aceita a resposta da API para ${bps} basis points`, async (t) => {
     const data = { amount_cents: 12345, seller_amount_cents: seller, marketplace_amount_cents: marketplace }
-    t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => data }))
+    t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => ({ data }) }))
     assert.deepEqual(await fetchSplitPreview({ amountCents: 12345, sellerBps: bps }), data)
   })
 }
@@ -50,7 +50,9 @@ test('apresenta falha de conexão quando o proxy retorna 502', async (t) => {
 })
 
 test('rejeita respostas inválidas e preserva cancelamentos', async (t) => {
-  const fetchMock = t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => ({ amount_cents: 1 }) }))
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => ({ data: { amount_cents: 1 } }) }))
+  await assert.rejects(fetchSplitPreview({ amountCents: 1, sellerBps: 0 }), /formato esperado/)
+  fetchMock.mock.mockImplementation(async () => ({ ok: true, json: async () => ({ amount_cents: 1, seller_amount_cents: 1, marketplace_amount_cents: 0 }) }))
   await assert.rejects(fetchSplitPreview({ amountCents: 1, sellerBps: 0 }), /formato esperado/)
   fetchMock.mock.mockImplementation(async () => { throw new DOMException('Cancelada', 'AbortError') })
   await assert.rejects(fetchSplitPreview({ amountCents: 1, sellerBps: 0 }), { name: 'AbortError' })

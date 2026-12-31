@@ -39,6 +39,21 @@ O cliente envia `POST /api/v1/charges/preview` com JSON, por exemplo:
 }
 ```
 
-**Formato de resposta provisório:** como a estrutura da resposta do gateway ainda não foi informada, o cliente espera um objeto JSON com `amount_cents`, `seller_amount_cents` e `marketplace_amount_cents`, todos inteiros não negativos. Confirme e ajuste esses nomes em `src/split.js` e na tela se o gateway retornar outro formato. O frontend apresenta os números retornados em centavos, sem calcular a divisão.
+Na branch `feat/split-preview-api` do gateway, a resposta contém os valores dentro de `data`:
+
+```json
+{
+	"data": {
+		"currency": "BRL",
+		"amount_cents": 12345,
+		"seller_percentage_bps": 1350,
+		"seller_amount_cents": 1666,
+		"marketplace_percentage_bps": 8650,
+		"marketplace_amount_cents": 10679
+	}
+}
+```
+
+O cliente valida os três campos de valores usados pela tela como inteiros não negativos e os apresenta em centavos, sem calcular a divisão. Consulte a versão do gateway utilizada caso o contrato mude.
 
 Os testes automatizados usam respostas simuladas e cobrem, entre outros casos, a prévia de 12.345 centavos com 1.350 basis points (1.666 para o vendedor e 10.679 para o marketplace), os limites de 0 e 10.000 basis points, validação e falha de conexão. Esses testes não verificam a integração real: com o Laravel ligado, confira os mesmos cenários na tela e verifique a mensagem de indisponibilidade com o Laravel desligado. O frontend bloqueia valores inválidos para orientar o usuário; a validação definitiva continua no gateway.

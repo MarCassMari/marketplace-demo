@@ -29,15 +29,16 @@ export async function fetchSplitPreview({ amountCents, sellerBps, signal }) {
     throw new Error('O gateway não conseguiu processar a consulta. Tente novamente mais tarde.')
   }
 
-  let data
+  let payload
   try {
-    data = await response.json()
+    payload = await response.json()
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new Error('O gateway retornou uma resposta inválida.')
   }
+  const data = payload?.data
   const fields = ['amount_cents', 'seller_amount_cents', 'marketplace_amount_cents']
-  if (!data || fields.some((field) => !Number.isSafeInteger(data[field]) || data[field] < 0)) {
+  if (!data || typeof data !== 'object' || fields.some((field) => !Number.isSafeInteger(data[field]) || data[field] < 0)) {
     throw new Error('A resposta do gateway não corresponde ao formato esperado.')
   }
   return data
